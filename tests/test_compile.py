@@ -1,0 +1,67 @@
+from tdtool import compile
+from tdtool.actions import load
+
+
+def test_minimal_program_with_no_comments():
+
+    program_text = 'LOAD "team.csv"'
+
+    program = compile.compile_program(program_text)
+
+    assert type(program) is list
+    assert len(program) == 1
+
+    slot_label, action_object = program[0]
+    assert slot_label == ""
+    assert action_object == load.Load("team.csv")
+
+
+
+def test_minimal_labeled_program_with_no_comments():
+
+    program_text = 'label: LOAD "team.csv"'
+
+    program = compile.compile_program(program_text)
+
+    assert type(program) is list
+    assert len(program) == 1
+
+    slot_label, action_object = program[0]
+    assert slot_label == "label"
+    assert action_object == load.Load("team.csv")
+
+
+
+def test_minimal_program_with_comments():
+
+    program_text = """
+    # This is a comment
+    LOAD "team.csv"
+    """
+
+    program = compile.compile_program(program_text)
+
+    assert type(program) is list
+    assert len(program) == 1
+
+    slot_label, action_object = program[0]
+    assert slot_label == ""
+    assert action_object == load.Load("team.csv")
+
+
+
+def test_minimal_labelled_program_with_comments():
+
+    program_text = """
+    # This is a comment
+    label: LOAD "team.csv"
+    """
+
+    program = compile.compile_program(program_text)
+
+    assert type(program) is list
+    assert len(program) == 1
+
+    slot_label, action_object = program[0]
+    assert slot_label == "label"
+    assert action_object == load.Load("team.csv")
