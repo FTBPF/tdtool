@@ -5,7 +5,7 @@ import pytest
 from tdtool.actions import load
 
 
-TEST_DATA_DIR = pathlib.Path(__file__) / "data"
+TEST_DATA_DIR = pathlib.Path(__file__).parent / "data"
 TEST_PEOPLE_CSV = TEST_DATA_DIR / "people.csv"
 
 
