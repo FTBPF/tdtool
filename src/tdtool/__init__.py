@@ -1,4 +1,5 @@
 from . import compile
+from . import errors
 from . import execute
 
 
@@ -8,12 +9,18 @@ def main():
     program_text = read_program_from(program_filename)
 
     # compile
-    program = compile.compile_program(program_text)
+    try:
+        program = compile.compile_program(program_text)
+    except errors.TDTSyntaxError as e:
+        print("Compilation error:", e)
+        return
 
     # execute
     environemnt = execute.create_environment()
-    execute.execute_program(program, environemnt)
-
+    try:
+        execute.execute_program(program, environemnt)
+    except errors.TDTRuntimeError as e:
+        print("Execution error:", e)
 
 
 def grab_filename_from_cli():
