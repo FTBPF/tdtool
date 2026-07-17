@@ -1,3 +1,5 @@
+import sys
+
 from . import compile
 from . import errors
 from . import execute
@@ -6,8 +8,11 @@ from . import execute
 def main():
 
     program_filename = grab_filename_from_cli()
-    program_text = read_program_from(program_filename)
-
+    try:
+        program_text = read_program_from(program_filename)
+    except FileNotFoundError as e:
+        print("Failed:", e)
+        return
     # compile
     try:
         program = compile.compile_program(program_text)
@@ -24,8 +29,10 @@ def main():
 
 
 def grab_filename_from_cli():
-    print("TODO: grab program filename from CLI arg")
-
+    if len(sys.argv) != 2:
+        print("Usage: tdtool <filename>")
+        return
+    return sys.argv[1]
 
 
 def read_program_from(program_filename):
@@ -34,3 +41,6 @@ def read_program_from(program_filename):
     Returns the full file contents as a single string.
     """
     print(f"TODO: read_program_from {program_filename=}")
+    with open(program_filename, "rt", encoding="utf8") as f:
+        contents = f.read()
+    return contents
