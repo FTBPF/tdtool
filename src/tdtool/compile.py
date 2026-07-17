@@ -1,4 +1,5 @@
 from . import errors
+from tdtool.actions import load
 
 
 def compile_program(program_text):
@@ -18,6 +19,7 @@ def compile_program(program_text):
         program.append((slot_label, action_object))
     return program
 
+
 def compile_line(line):
     """
     Returns a tuple of the slot_label and action_object for each line passed
@@ -25,8 +27,26 @@ def compile_line(line):
     label, sep, rest = line.partition(":")
     if sep and len(label.split()) == 1 and label.strip()[0].isalpha():
         slot_label = label.strip()
-        action_object = rest.strip()
+        action_text = rest.strip()
     else:
         slot_label = ""
-        action_object = line.strip()
+        action_text = line.strip()
+    action_object = compile_action(action_text)
     return slot_label, action_object
+
+
+def compile_action(action_text):
+    action_name, _sep, action_tail = action_text.partition(" ")
+    action_tail = action_tail.strip()
+    if action_name == "LOAD":
+        return compile_load_action(action_tail)
+    else:
+        raise errors.TDTSyntaxError(f"Unknown action: {action_name!r}")
+
+
+def compile_load_action(action_tail):
+    """
+    Parses the tail of a LOAD action into a Load action object.
+    """
+    filename = action_tail.strip('"')
+    return load.Load(filename)

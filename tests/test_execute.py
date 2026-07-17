@@ -12,7 +12,7 @@ def test_created_environemtn_has_length_zero():
 
     environment = execute.create_environment()
     assert len(environment) == 0
-    
+
 
 def test_minimal_program_with_comments():
 
@@ -24,5 +24,4 @@ def test_minimal_program_with_comments():
     execute.execute_program(program, environment)
 
     table = environment[slot_label]
-    assert table # columns, rows, types, etc
-
+    assert table  # columns, rows, types, etc

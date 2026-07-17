@@ -16,7 +16,6 @@ def test_minimal_program_with_no_comments():
     assert action_object == load.Load("team.csv")
 
 
-
 def test_minimal_labeled_program_with_no_comments():
 
     program_text = 'label: LOAD "team.csv"'
@@ -29,7 +28,6 @@ def test_minimal_labeled_program_with_no_comments():
     slot_label, action_object = program[0]
     assert slot_label == "label"
     assert action_object == load.Load("team.csv")
-
 
 
 def test_minimal_program_with_comments():
@@ -47,7 +45,6 @@ def test_minimal_program_with_comments():
     slot_label, action_object = program[0]
     assert slot_label == ""
     assert action_object == load.Load("team.csv")
-
 
 
 def test_minimal_labelled_program_with_comments():

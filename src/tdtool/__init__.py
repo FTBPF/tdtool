@@ -40,7 +40,6 @@ def read_program_from(program_filename):
     Reads the given `program_filename` assumed to be UTF-8 text.
     Returns the full file contents as a single string.
     """
-    print(f"TODO: read_program_from {program_filename=}")
     with open(program_filename, "rt", encoding="utf8") as f:
         contents = f.read()
     return contents

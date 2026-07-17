@@ -9,7 +9,6 @@ TEST_DATA_DIR = pathlib.Path(__file__).parent / "data"
 TEST_PEOPLE_CSV = TEST_DATA_DIR / "people.csv"
 
 
-
 def test_load_existing_file():
 
     action = load.Load(filename=TEST_PEOPLE_CSV)
@@ -23,9 +22,7 @@ def test_load_existing_file():
     assert table.rows == [
         ("Jane", "2002-01-01", "1.72"),
         ("Peter", "1992-12-14", "1.98"),
-
     ]
-
 
 
 def test_load_non_existing_file():

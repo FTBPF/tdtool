@@ -1,4 +1,4 @@
-people: LOAD "people.csv" "123" "3456"
+people: LOAD "people.csv"
 
 # Columns are loaded as strings, the TYPE action converts them.
 TYPE birth_date DATE
