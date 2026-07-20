@@ -16,6 +16,7 @@ def main():
     except FileNotFoundError as e:
         print("Failed:", e)
         return
+
     # compile
     try:
         program = compile.compile_program(program_text)
