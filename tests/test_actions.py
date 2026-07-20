@@ -1,8 +1,9 @@
 import pathlib
-
 import pytest
 
 from tdtool.actions import load
+from tdtool.actions import print as print_action
+from tdtool.table import Table
 
 
 TEST_DATA_DIR = pathlib.Path(__file__).parent / "data"
@@ -34,3 +35,30 @@ def test_load_non_existing_file():
 
     with pytest.raises(Exception):
         _ = action.execute(input_table, environment)
+
+
+@pytest.fixture
+def sample_table():
+    """
+    Helper fixture to create a realistic table matching people.csv.
+    """
+    return Table.from_csv(TEST_PEOPLE_CSV)
+
+
+def test_print_all_rows(sample_table, capsys):
+    action = print_action.Print(rows=None)
+    environment = {}
+    returned_table = action.execute(sample_table, environment)
+    assert returned_table is sample_table
+    captured = capsys.readouterr()
+    assert "Jane" in captured.out
+    assert "Peter" in captured.out
+
+
+def test_print_with_positive_limit(sample_table, capsys):
+    action = print_action.Print(rows=1)
+    environment = {}
+    action.execute(sample_table, environment)
+    captured = capsys.readouterr()
+    assert "Jane" in captured.out
+    assert "Peter" not in captured.out
