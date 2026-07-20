@@ -10,6 +10,9 @@ def main():
     program_filename = grab_filename_from_cli()
     try:
         program_text = read_program_from(program_filename)
+    except TypeError:
+        print("Failed: No filename passed, expected one.")
+        return
     except FileNotFoundError as e:
         print("Failed:", e)
         return
