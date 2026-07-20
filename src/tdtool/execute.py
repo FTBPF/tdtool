@@ -1,3 +1,4 @@
+from .actions import load
 from . import errors
 
 
@@ -19,5 +20,9 @@ def execute_program(program, environment):
     print(f"TODO: execute {program=} in {environment=}")
     for slot_label, action_object in program:
         input_table = environment.get(slot_label)
+        if not isinstance(action_object, load.Load) and input_table is None:
+            raise errors.TDTRuntimeError(
+                f"slot {slot_label} is empty; cannot execute {action_object}"
+            )
         environment[slot_label] = action_object.execute(input_table, environment)
     return environment
