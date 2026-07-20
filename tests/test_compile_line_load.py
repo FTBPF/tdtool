@@ -12,7 +12,7 @@ from tdtool import errors
         ('LOAD    "filename.csv"', "filename.csv"),
         ('LOAD "with spaces.csv"', "with spaces.csv"),
         ('LOAD    "with spaces.csv"', "with spaces.csv"),
-    ]
+    ],
 )
 def test_compile_line_load_ok(program_line, expected_filename):
 
@@ -20,7 +20,6 @@ def test_compile_line_load_ok(program_line, expected_filename):
 
     assert label == ""
     assert action == load.Load(expected_filename)
-
 
 
 @pytest.mark.parametrize(
@@ -32,7 +31,7 @@ def test_compile_line_load_ok(program_line, expected_filename):
         'LOAD "filename.csv',
         'LOAD filename.csv"',
         'LOAD "file"name.csv"',
-    ]
+    ],
 )
 def test_compile_line_raises_syntax_error(program_line):
 
