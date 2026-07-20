@@ -5,6 +5,9 @@ class Load:
     def __init__(self, filename):
         self.filename = filename
 
+    def __repr__(self):
+        return f"Load(filename={self.filename})"
+
     def __eq__(self, other):
         return self.filename == other.filename
 

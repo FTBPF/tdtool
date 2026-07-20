@@ -1,5 +1,6 @@
 from . import errors
 from tdtool.actions import load
+from tdtool.actions import type
 
 
 def compile_program(program_text):
@@ -40,8 +41,22 @@ def compile_action(action_text):
     action_tail = action_tail.strip()
     if action_name == "LOAD":
         return compile_load_action(action_tail)
+    if action_name == "TYPE":
+        return compile_type_action(action_tail)
     else:
         raise errors.TDTSyntaxError(f"Unknown action: {action_name!r}")
+
+
+def compile_type_action(action_tail):
+    """
+    Parses the tail of a TYPE action into a Type action object.
+    """
+    col, _sep, type_str = action_tail.partition(" ")
+    col = col.strip()
+    type_str = type_str.strip()
+    if not type_str:
+        raise errors.TDTSyntaxError(f"Missing target type for column {col}")
+    return type.Type(col, type_str)
 
 
 def compile_load_action(action_tail):
