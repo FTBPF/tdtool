@@ -1,6 +1,8 @@
 class Print:
     def __init__(self, rows=None):
-        self.rows = rows
+        self.rows = (
+            int(rows) if (rows is not None and str(rows).strip() != "") else None
+        )
 
     def __repr__(self):
         return f"Print({self.rows})"

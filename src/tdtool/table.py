@@ -21,4 +21,15 @@ class Table:
         with open(filename, "wt", encoding="utf8") as f:
             writer = csv.writer(f)
             writer.writerow(self.columns)
-            writer.writerow(self.rows)
+            for row in self.rows:
+                writer.writerow(row)
+
+    def print_table(self, rows=None):
+        if rows is None:
+            rows_to_print = self.rows
+        elif rows > 0:
+            rows_to_print = self.rows[:rows]
+        else:
+            rows_to_print = self.rows[rows:]
+        print(self.columns)
+        print(rows_to_print)
