@@ -33,4 +33,3 @@ def test_load_non_existing_file():
 
     with pytest.raises(Exception):
         _ = action.execute(input_table, environment)
-

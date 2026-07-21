@@ -31,5 +31,19 @@ class Table:
             rows_to_print = self.rows[:rows]
         else:
             rows_to_print = self.rows[rows:]
-        print(self.columns)
-        print(rows_to_print)
+        columns_width = []
+        for i, col in enumerate(self.columns):
+            width = len(col)
+            for row in rows_to_print:
+                width = max(width, len(row[i]))
+            columns_width.append(width)
+        header = " | ".join(
+            f"{col:<{columns_width[i]}}" for i, col in enumerate(self.columns)
+        )
+        print(header)
+        for row in rows_to_print:
+            print(
+                " | ".join(
+                    f"{value:<{columns_width[i]}}" for i, value in enumerate(row)
+                )
+            )

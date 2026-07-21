@@ -44,4 +44,3 @@ def test_print_with_negative_limit(sample_table, capsys):
     captured = capsys.readouterr()
     assert "Jane" not in captured.out
     assert "Peter" in captured.out
-
