@@ -10,11 +10,11 @@ def main():
     try:
         program_filename = grab_filename_from_cli()
     except errors.TDTSyntaxError as e:
-        print("Failed:" ,e)
+        print("Failed:", e)
         return
     try:
         program_text = read_program_from(program_filename)
-    except FileNotFoundError as e:
+    except FileNotFoundError:
         print(f"Failed: No such file or directory: {program_filename}")
         return
 

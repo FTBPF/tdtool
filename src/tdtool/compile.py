@@ -72,5 +72,16 @@ def compile_load_action(action_tail):
     """
     Parses the tail of a LOAD action into a Load action object.
     """
-    filename = action_tail.strip('"')
+    action_tail = action_tail.strip()
+    if (
+        len(action_tail) < 2
+        or not action_tail.startswith('"')
+        or not action_tail.endswith('"')
+    ):
+        raise errors.TDTSyntaxError(f"Failed: {action_tail} filename must be quoted.")
+    filename = action_tail[1:-1]
+    if '"' in filename:
+        raise errors.TDTSyntaxError(
+            f"Failed: {filename} filename cannot have a quote in the filename."
+        )
     return load.Load(filename)
