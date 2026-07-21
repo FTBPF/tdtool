@@ -7,14 +7,15 @@ from . import execute
 
 def main():
 
-    program_filename = grab_filename_from_cli()
+    try:
+        program_filename = grab_filename_from_cli()
+    except errors.TDTSyntaxError as e:
+        print("Failed:" ,e)
+        return
     try:
         program_text = read_program_from(program_filename)
-    except TypeError:
-        print("Failed: No filename passed, expected one.")
-        return
     except FileNotFoundError as e:
-        print("Failed:", e)
+        print(f"Failed: No such file or directory: {program_filename}")
         return
 
     # compile
@@ -34,9 +35,11 @@ def main():
 
 def grab_filename_from_cli():
     if len(sys.argv) != 2:
-        print("Usage: tdtool <filename>")
-        return
-    return sys.argv[1]
+        raise errors.TDTSyntaxError('Usage: tdtool <"filename.tdt">')
+    filename = sys.argv[1]
+    if not filename.endswith(".tdt"):
+        raise errors.TDTSyntaxError(f"Failed: {filename} is not a .tdt file.")
+    return filename
 
 
 def read_program_from(program_filename):
