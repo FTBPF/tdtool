@@ -78,10 +78,10 @@ def compile_load_action(action_tail):
         or not action_tail.startswith('"')
         or not action_tail.endswith('"')
     ):
-        raise errors.TDTSyntaxError(f"Failed: {action_tail} filename must be quoted.")
+        raise errors.TDTSyntaxError(f"Failed: filename <{action_tail}> must be quoted.")
     filename = action_tail[1:-1]
-    if '"' in filename:
+    if '"' in filename or "'" in filename:
         raise errors.TDTSyntaxError(
-            f"Failed: {filename} filename cannot have a quote in the filename."
+            f"Failed: filename <{filename}> cannot have a quote in the filename."
         )
     return load.Load(filename)

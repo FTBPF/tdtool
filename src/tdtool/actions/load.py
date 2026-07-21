@@ -1,3 +1,4 @@
+from tdtool import errors
 from tdtool import table
 
 
@@ -15,4 +16,7 @@ class Load:
         """
         Returns a new Table loaded from this action's filename.
         """
-        return table.Table.from_csv(self.filename)
+        try:
+            return table.Table.from_csv(self.filename)
+        except FileNotFoundError:
+            raise errors.TDTRuntimeError(f"Could not load filename: <{self.filename}>.")
