@@ -26,7 +26,7 @@ def test_type_float_converts_column(sample_table):
     environment = execute.create_environment()
     returned_table = action.execute(sample_table, environment)
 
-    assert returned_table is sample_table
+    assert returned_table is not sample_table
     col_index = returned_table.columns.index("height")
     assert returned_table.types[col_index] is float
     assert returned_table.rows == [

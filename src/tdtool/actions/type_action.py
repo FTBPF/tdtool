@@ -13,5 +13,4 @@ class Type:
         """
         Returns a new table with the updated type_name for column.
         """
-        input_table.change_type(self.column, self.type_name)
-        return input_table
+        return input_table.change_type(self.column, self.type_name)

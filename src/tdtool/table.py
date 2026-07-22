@@ -80,5 +80,9 @@ class Table:
                     f"Failed: cannot convert {value} in row {row_index} of column {column} to {type_name}"
                 )
             new_rows.append(row[:column_index] + (new_value,) + row[column_index + 1 :])
-        self.rows = new_rows
-        self.types[column_index] = target_type
+        new_table = Table()
+        new_table.columns = list(self.columns)
+        new_table.types = list(self.types)
+        new_table.types[column_index] = target_type
+        new_table.rows = new_rows
+        return new_table
