@@ -2,7 +2,7 @@ import pathlib
 import pytest
 
 
-from tdtool.actions import print as print_action
+from tdtool.actions import print_action
 from tdtool.table import Table
 
 

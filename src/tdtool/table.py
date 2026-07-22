@@ -1,4 +1,13 @@
 import csv
+import datetime
+from tdtool import errors
+
+TYPE_DICT = {
+    "STRING": str,
+    "INT": int,
+    "FLOAT": float,
+    "DATE": datetime.date,
+}
 
 
 class Table:
@@ -33,9 +42,9 @@ class Table:
             rows_to_print = self.rows[rows:]
         columns_width = []
         for i, col in enumerate(self.columns):
-            width = len(col)
+            width = len(str(col))
             for row in rows_to_print:
-                width = max(width, len(row[i]))
+                width = max(width, len(str(row[i])))
             columns_width.append(width)
         header = " | ".join(
             f"{col:<{columns_width[i]}}" for i, col in enumerate(self.columns)
@@ -44,6 +53,32 @@ class Table:
         for row in rows_to_print:
             print(
                 " | ".join(
-                    f"{value:<{columns_width[i]}}" for i, value in enumerate(row)
+                    f"{str(value):<{columns_width[i]}}" for i, value in enumerate(row)
                 )
             )
+
+    def change_type(self, column, type_name):
+        """
+        Return a new table with the column type changed if possible else raise TDTRuntimeError.
+        """
+        if column not in self.columns:
+            raise errors.TDTRuntimeError(
+                f"Failed: <{column}> column is not a valid column in {self.columns}."
+            )
+        column_index = self.columns.index(column)
+        target_type = TYPE_DICT[type_name]
+        new_rows = []
+        for row_index, row in enumerate(self.rows):
+            value = row[column_index]
+            try:
+                if target_type is datetime.date:
+                    new_value = datetime.date.fromisoformat(value)
+                else:
+                    new_value = target_type(value)
+            except ValueError:
+                raise errors.TDTRuntimeError(
+                    f"Failed: cannot convert {value} in row {row_index} of column {column} to {type_name}"
+                )
+            new_rows.append(row[:column_index] + (new_value,) + row[column_index + 1 :])
+        self.rows = new_rows
+        self.types[column_index] = target_type

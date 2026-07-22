@@ -1,3 +1,6 @@
 LOAD "people.csv"
 
+TYPE birth_date DATE
+TYPE
+
 PRINT
