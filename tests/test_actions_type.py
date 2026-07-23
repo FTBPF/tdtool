@@ -57,12 +57,16 @@ def test_type_only_target_column_changes(sample_table):
     assert returned_table.types[returned_table.columns.index("birth")] is str
 
 
-def test_type_unknown_column_raises_runtime_error(sample_table):
-    action = type_action.Type("does_not_exist", "FLOAT")
+def test_type_unknown_column_raises_runtime_error_including_column_name(sample_table):
+    unknown_column = "does_not_exist"
+    action = type_action.Type(unknown_column, "FLOAT")
     environment = execute.create_environment()
 
-    with pytest.raises(errors.TDTRuntimeError):
+    with pytest.raises(errors.TDTRuntimeError) as ei:
         action.execute(sample_table, environment)
+
+    error_message = ei.value.args[0]
+    assert unknown_column in error_message
 
 
 def test_type_failed_conversion_raises_runtime_error(sample_table):
