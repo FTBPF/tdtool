@@ -21,7 +21,6 @@ def test_check_valid_literal_success(input_text, expected_value):
     assert value == expected_value
 
 
-
 @pytest.mark.parametrize(
     "input_text",
     [
