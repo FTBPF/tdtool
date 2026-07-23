@@ -1,6 +1,7 @@
 import datetime
 
 from . import errors
+from tdtool.actions import filter
 from tdtool.actions import load
 from tdtool.actions import print_action
 from tdtool.actions import type_action
@@ -94,17 +95,13 @@ def compile_filter_action(action_tail):
     Parses the filter of a FILTER action into a Filter action object.
     """
     try:
-        col, op, literal = action_tail.split(maxsplit=3)
+        col, op, literal = action_tail.split(maxsplit=2)
     except ValueError:
         raise errors.TDTSyntaxError(
             "Action FILTER has missing arguments.\nUsage: FILTER <column> <operator> <literal_value>"
         )
-    literal_type = check_valid_literal(literal)
-    operation = check_valid_op(op)
-    print(op)
-    print(operation)
-    print(literal)
-    print(literal_type)
+    literal = check_valid_literal(literal)
+    op = check_valid_op(op)
     return filter.Filter(col, op, literal)
 
 

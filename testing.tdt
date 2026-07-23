@@ -1,6 +1,6 @@
 LOAD "people.csv"
 
 TYPE birth_date DATE
-TYPE
+FILTER fav_color = "red and white"
 
 PRINT

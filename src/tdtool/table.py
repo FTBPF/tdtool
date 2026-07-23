@@ -86,3 +86,49 @@ class Table:
         new_table.types[column_index] = target_type
         new_table.rows = new_rows
         return new_table
+
+    def do_op(self, column_value, operator, literal):
+        column_type = type(column_value)
+        literal_type = type(literal)
+        numeric_types = (int, float)
+        if column_type is literal_type:
+            compatible = True
+        elif column_type in numeric_types and literal_type in numeric_types:
+            compatible = True
+        else:
+            compatible = False
+        if not compatible:
+            raise errors.TDTRuntimeError(
+                f"Failed: {column_value} and {literal} are not comparable types."
+            )
+        if operator == "=":
+            return column_value == literal
+        elif operator == "<>":
+            return column_value != literal
+        elif operator == "<":
+            return column_value < literal
+        elif operator == "<=":
+            return column_value <= literal
+        elif operator == ">":
+            return column_value > literal
+        elif operator == ">=":
+            return column_value >= literal
+        else:
+            raise errors.TDTRuntimeError(f"Failed: {operator} is not a valid operator.")
+
+    def filter_column(self, column, operator, literal):
+        if column not in self.columns:
+            raise errors.TDTRuntimeError(
+                f"Failed: <{column}> column is not a valid column in {self.columns}."
+            )
+        column_index = self.columns.index(column)
+        new_rows = []
+        for row in self.rows:
+            value = row[column_index]
+            if self.do_op(value, operator, literal):
+                new_rows.append(row)
+        new_table = Table()
+        new_table.columns = list(self.columns)
+        new_table.types = list(self.types)
+        new_table.rows = new_rows
+        return new_table
