@@ -29,6 +29,9 @@ def test_compile_line_type_ok(program_line, expected_column, expected_type):
         "TYPE height",
         "TYPE height NUMBER",
         "TYPE height float",
+        "TYPE",
+        "TYPE height BOOLEAN",
+        "TYPE height LARGE INT",
     ],
 )
 def test_compile_line_type_raises_syntax_error(program_line):
