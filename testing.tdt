@@ -1,6 +1,8 @@
 LOAD "people.csv"
 
 TYPE birth_date DATE
-FILTER fav_color = "red and white"
+DROP shoe_size
 
-PRINT
+PRINT 
+
+FILTER fav_color = "red and white"

@@ -132,3 +132,19 @@ class Table:
         new_table.types = list(self.types)
         new_table.rows = new_rows
         return new_table
+
+    def drop_column(self, column):
+        if column not in self.columns:
+            raise errors.TDTRuntimeError(
+                f"Failed: <{column}> column is not a valid column in {self.columns}."
+            )
+        column_index = self.columns.index(column)
+        new_rows = []
+        for row in self.rows:
+            new_row = row[:column_index] + row[column_index + 1:]
+            new_rows.append(new_row)
+        new_table = Table()
+        new_table.columns = self.columns[:column_index] + self.columns[column_index + 1:]
+        new_table.types = self.types[:column_index] + self.types[column_index + 1:]
+        new_table.rows = new_rows
+        return new_table

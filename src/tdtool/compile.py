@@ -1,6 +1,7 @@
 import datetime
 
 from . import errors
+from tdtool.actions import drop
 from tdtool.actions import filter
 from tdtool.actions import load
 from tdtool.actions import print_action
@@ -55,8 +56,20 @@ def compile_action(action_text):
         return compile_print_action(action_tail)
     if action_name == "FILTER":
         return compile_filter_action(action_tail)
+    if action_name == "DROP":
+        return compile_drop_action(action_tail)
     else:
         raise errors.TDTSyntaxError(f"Unknown action: {action_name!r}")
+
+
+def compile_drop_action(action_tail):
+    action_tail = action_tail.split()
+    if len(action_tail) != 1:
+        raise errors.TDTSyntaxError(
+            f"Action DROP has wrong number of arguments.\nUsage: DROP <column>"
+        )
+    col = action_tail[0]
+    return drop.Drop(col)
 
 
 def check_valid_literal(literal):
