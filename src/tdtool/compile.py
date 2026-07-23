@@ -1,3 +1,5 @@
+import datetime
+
 from . import errors
 from tdtool.actions import load
 from tdtool.actions import print_action
@@ -5,6 +7,7 @@ from tdtool.actions import type_action
 
 
 VALID_TYPE_NAMES = {"STRING", "INT", "FLOAT", "DATE"}
+VALID_OPERATORS = {"=", "<>", "<", "<=", ">", ">="}
 
 
 def compile_program(program_text):
@@ -49,8 +52,60 @@ def compile_action(action_text):
         return compile_type_action(action_tail)
     if action_name == "PRINT":
         return compile_print_action(action_tail)
+    if action_name == "FILTER":
+        return compile_filter_action(action_tail)
     else:
         raise errors.TDTSyntaxError(f"Unknown action: {action_name!r}")
+
+
+def check_valid_literal(literal):
+    if literal.startswith('d"') and literal.endswith('"'):
+        date_text = literal[2:-1]
+        try:
+            return datetime.date.fromisoformat(date_text)
+        except ValueError:
+            raise errors.TDTSyntaxError(
+                f"Failed: {date_text} is not a valid DATE (YYYY-MM-DD)."
+            )
+    elif literal.startswith('"') and literal.endswith('"'):
+        return literal[1:-1]
+    elif "." in literal:
+        try:
+            return float(literal)
+        except ValueError:
+            raise errors.TDTSyntaxError(f"Failed: {literal} is not a valid FLOAT.")
+    else:
+        try:
+            return int(literal)
+        except ValueError:
+            raise errors.TDTSyntaxError(f"Failed: {literal} is not a valid INT.")
+
+
+def check_valid_op(op):
+    if op not in VALID_OPERATORS:
+        raise errors.TDTSyntaxError(
+            f"Failed: <{op}> is not a valid operator, expected one of {VALID_OPERATORS}."
+        )
+    return op
+
+
+def compile_filter_action(action_tail):
+    """
+    Parses the filter of a FILTER action into a Filter action object.
+    """
+    try:
+        col, op, literal = action_tail.split(maxsplit=3)
+    except ValueError:
+        raise errors.TDTSyntaxError(
+            "Action FILTER has missing arguments.\nUsage: FILTER <column> <operator> <literal_value>"
+        )
+    literal_type = check_valid_literal(literal)
+    operation = check_valid_op(op)
+    print(op)
+    print(operation)
+    print(literal)
+    print(literal_type)
+    return filter.Filter(col, op, literal)
 
 
 def compile_print_action(action_tail):
@@ -64,16 +119,15 @@ def compile_type_action(action_tail):
     """
     Parses the tail of a TYPE action into a Type action object.
     """
-    col, _sep, type_str = action_tail.partition(" ")
-    col = col.strip()
-    type_str = type_str.strip()
-    if col == "" and type_str == "":
-        raise errors.TDTSyntaxError("Action TYPE has no column or type arguments.")
-    if not type_str:
-        raise errors.TDTSyntaxError(f"Missing target type for column {col}")
+    try:
+        col, type_str = action_tail.split()
+    except ValueError:
+        raise errors.TDTSyntaxError(
+            "Action TYPE has missing arguments.\nUsage: TYPE <column> <type>"
+        )
     if type_str not in VALID_TYPE_NAMES:
         raise errors.TDTSyntaxError(
-            f"Unknown type <{type_str}>, expected one of {VALID_TYPE_NAMES}"
+            f"Failed: <{type_str}> is not a valid type, expected one of {VALID_TYPE_NAMES}"
         )
     return type_action.Type(col, type_str)
 
