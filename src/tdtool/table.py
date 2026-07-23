@@ -56,6 +56,7 @@ class Table:
                     f"{str(value):<{columns_width[i]}}" for i, value in enumerate(row)
                 )
             )
+        print(f"(Rows count: {len(rows_to_print)})")
 
     def change_type(self, column, type_name):
         """
@@ -141,10 +142,12 @@ class Table:
         column_index = self.columns.index(column)
         new_rows = []
         for row in self.rows:
-            new_row = row[:column_index] + row[column_index + 1:]
+            new_row = row[:column_index] + row[column_index + 1 :]
             new_rows.append(new_row)
         new_table = Table()
-        new_table.columns = self.columns[:column_index] + self.columns[column_index + 1:]
-        new_table.types = self.types[:column_index] + self.types[column_index + 1:]
+        new_table.columns = (
+            self.columns[:column_index] + self.columns[column_index + 1 :]
+        )
+        new_table.types = self.types[:column_index] + self.types[column_index + 1 :]
         new_table.rows = new_rows
         return new_table

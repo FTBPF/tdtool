@@ -66,7 +66,7 @@ def compile_drop_action(action_tail):
     action_tail = action_tail.split()
     if len(action_tail) != 1:
         raise errors.TDTSyntaxError(
-            f"Action DROP has wrong number of arguments.\nUsage: DROP <column>"
+            "Action DROP has wrong number of arguments.\nUsage: DROP <column>"
         )
     col = action_tail[0]
     return drop.Drop(col)

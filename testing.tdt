@@ -3,6 +3,6 @@ LOAD "people.csv"
 TYPE birth_date DATE
 DROP shoe_size
 
-PRINT 
-
 FILTER fav_color = "red and white"
+
+PRINT
