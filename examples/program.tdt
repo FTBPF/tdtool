@@ -1,0 +1,21 @@
+LOAD "examples/people.csv"
+
+# Columns are loaded as strings, the TYPE action converts them.
+TYPE birth_date DATE
+TYPE height FLOAT
+
+# Create a new `height_cm` column holding the result of the computation.
+SET height_cm TO height * 100
+
+# Remove unwanted columns, now.
+DROP height
+
+# Include only records for people born on or after 2020-01-01 and shorter than 150cm.
+FILTER birth_date >= d"2020-01-01"
+FILTER height_cm < 150
+
+# Sort the records
+SORT height_cm DESC
+
+# Print the resulting table
+PRINT

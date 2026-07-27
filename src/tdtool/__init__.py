@@ -35,7 +35,7 @@ def main():
 
 def grab_filename_from_cli():
     if len(sys.argv) != 2:
-        raise errors.TDTSyntaxError('Usage: tdtool <"filename.tdt">')
+        raise errors.TDTSyntaxError("Usage: tdtool <filename.tdt>")
     filename = sys.argv[1]
     if not filename.endswith(".tdt"):
         raise errors.TDTSyntaxError(f"Failed: {filename} is not a .tdt file.")

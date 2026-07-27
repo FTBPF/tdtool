@@ -5,11 +5,13 @@ from tdtool.actions import drop
 from tdtool.actions import filter
 from tdtool.actions import load
 from tdtool.actions import print_action
+from tdtool.actions import set
 from tdtool.actions import type_action
 
 
 VALID_TYPE_NAMES = {"STRING", "INT", "FLOAT", "DATE"}
-VALID_OPERATORS = {"=", "<>", "<", "<=", ">", ">="}
+VALID_FILTER_OPERATORS = {"=", "<>", "<", "<=", ">", ">="}
+VALID_SET_OPERATORS = {"+", "-", "*", "/"}
 
 
 def compile_program(program_text):
@@ -58,8 +60,39 @@ def compile_action(action_text):
         return compile_filter_action(action_tail)
     if action_name == "DROP":
         return compile_drop_action(action_tail)
+    if action_name == "SET":
+        return compile_set_action(action_tail)
     else:
         raise errors.TDTSyntaxError(f"Unknown action: {action_name!r}")
+
+
+def check_valid_set_op(op):
+    if op not in VALID_SET_OPERATORS:
+        raise errors.TDTSyntaxError(
+            f"Failed: <{op}> is not a valid operator, expected one of {VALID_FILTER_OPERATORS}."
+        )
+
+
+def check_valid_column_name(new_column):
+    if len(new_column.split()) == 1 and new_column.strip()[0].isalpha():
+        return new_column
+    else:
+        raise errors.TDTSyntaxError(
+            f"Failed: <{new_column}> is not a valid column name."
+        )
+
+
+def compile_set_action(action_tail):
+    try:
+        new_col, _to, col, operator, literal = action_tail.split(maxsplit=4)
+    except ValueError:
+        raise errors.TDTSyntaxError(
+            "Action SET has missing arguments.\nUsage: SET <new_column> TO <column> <operator> <literal_value>"
+        )
+    literal = check_valid_literal(literal)
+    check_valid_set_op(operator)
+    new_col = check_valid_column_name(new_col)
+    return set.Set(new_col, col, operator, literal)
 
 
 def compile_drop_action(action_tail):
@@ -95,12 +128,11 @@ def check_valid_literal(literal):
             raise errors.TDTSyntaxError(f"Failed: {literal} is not a valid INT.")
 
 
-def check_valid_op(op):
-    if op not in VALID_OPERATORS:
+def check_valid_filter_op(op):
+    if op not in VALID_FILTER_OPERATORS:
         raise errors.TDTSyntaxError(
-            f"Failed: <{op}> is not a valid operator, expected one of {VALID_OPERATORS}."
+            f"Failed: <{op}> is not a valid operator, expected one of {VALID_FILTER_OPERATORS}."
         )
-    return op
 
 
 def compile_filter_action(action_tail):
@@ -114,7 +146,7 @@ def compile_filter_action(action_tail):
             "Action FILTER has missing arguments.\nUsage: FILTER <column> <operator> <literal_value>"
         )
     literal = check_valid_literal(literal)
-    op = check_valid_op(op)
+    check_valid_filter_op(op)
     return filter.Filter(col, op, literal)
 
 
@@ -122,7 +154,23 @@ def compile_print_action(action_tail):
     """
     Parses the tail of a PRINT action into a Print action object.
     """
-    return print_action.Print(action_tail)
+    action_tail = action_tail.strip()
+    if action_tail == "":
+        return print_action.Print(None)
+    action_tail = action_tail.split()
+    if len(action_tail) != 1:
+        raise errors.TDTSyntaxError(
+            "Action PRINT has wrong number of arguments.\nUsage: PRINT <rows>"
+        )
+    try:
+        rows = int(action_tail[0])
+    except ValueError:
+        raise errors.TDTSyntaxError(
+            f"Failed: <{action_tail[0]}> is not a valid int for PRINT."
+        )
+    if rows == 0:
+        raise errors.TDTSyntaxError("Failed: PRINT 0 is not allowed.")
+    return print_action.Print(rows)
 
 
 def compile_type_action(action_tail):
