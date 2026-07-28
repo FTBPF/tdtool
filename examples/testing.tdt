@@ -1,15 +1,15 @@
-LOAD "examples/people.csv"
+LOAD "examples/testing.csv"
 
 TYPE birth_date DATE
 TYPE height FLOAT
 
-SET height TO height * 100
+SET height_cm TO height * 100
 
-DROP shoe_size
+DROP height
 
 FILTER birth_date >= d"2009-01-01"
-FILTER height < 150
+FILTER height_cm < 150
 
-# SORT height_cm DESC
+SORT height_cm DESC
 
 PRINT
