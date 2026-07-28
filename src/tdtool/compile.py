@@ -7,6 +7,7 @@ from tdtool.actions import filter
 from tdtool.actions import load
 from tdtool.actions import print_action
 from tdtool.actions import set_action
+from tdtool.actions import sort_action
 from tdtool.actions import type_action
 
 
@@ -61,9 +62,29 @@ def compile_action(action_text):
         return compile_drop_action(action_tail)
     if action_name == "SET":
         return compile_set_action(action_tail)
+    if action_name == "SORT":
+        return compile_sort_action(action_tail)
     else:
         raise errors.TDTSyntaxError(f"Unknown action: {action_name!r}")
 
+
+def compile_sort_action(action_tail):
+    try:
+        col, sort_by = action_tail.split(maxsplit=1)
+    except ValueError:
+        raise errors.TDTSyntaxError(
+            "Action SORT has missing arguments.\nUsage: SORT <column> <ASC/DESC>"
+        )
+    check_valid_column_name(col)
+    if sort_by == "ASC":
+        ascending = True
+    elif sort_by == "DESC":
+        ascending = False
+    else:
+        raise errors.TDTSyntaxError(
+            f"Failed: <{sort_by}> is not a valid sort direction, expected ASC or DESC."
+        )
+    return sort_action.Sort(col, ascending)
 
 def check_valid_set_op(op):
     if op not in table.VALID_SET_OPERATORS:

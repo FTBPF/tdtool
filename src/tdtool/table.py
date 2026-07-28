@@ -210,3 +210,14 @@ class Table:
         if new_column in self.columns:
             new_table = new_table.drop_column(new_column)
         return new_table
+
+    def sort_table(self, column, ascending):
+        column_index = self._get_column_index(column)
+        rows_to_sort_by = [(row[column_index], row) for row in self.rows]
+        rows_to_sort_by.sort(reverse=not ascending)
+        new_rows = [row for _, row in rows_to_sort_by]
+        new_table = Table()
+        new_table.columns = list(self.columns)
+        new_table.types = list(self.types)
+        new_table.rows = new_rows
+        return new_table
