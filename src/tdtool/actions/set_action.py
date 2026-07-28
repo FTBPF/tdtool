@@ -9,7 +9,12 @@ class Set:
         return f"Set(new_column={self.new_column}, column={self.column}, operator={self.operator}, literal={self.literal})"
 
     def __eq__(self, other):
-        pass
+        return (
+            self.new_column == other.new_column
+            and self.column == other.column
+            and self.operator == other.operator
+            and self.literal == other.literal
+        )
 
     def execute(self, input_table, _environment):
         return input_table.set_column(

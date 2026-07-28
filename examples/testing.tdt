@@ -1,12 +1,15 @@
 LOAD "examples/people.csv"
 
 TYPE birth_date DATE
-DROP shoe_size
-
 TYPE height FLOAT
 
 SET height TO height * 100
 
-FILTER fav_color = "red and white"
+DROP shoe_size
+
+FILTER birth_date >= d"2009-01-01"
+FILTER height < 150
+
+# SORT height_cm DESC
 
 PRINT

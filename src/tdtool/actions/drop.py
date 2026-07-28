@@ -1,12 +1,12 @@
 class Drop:
-    def __init__(self, col):
-        self.col = col
+    def __init__(self, column):
+        self.column = column
 
     def __repr__(self):
-        return f"Drop(column={self.col})"
+        return f"Drop(column={self.column})"
 
     def __eq__(self, other):
-        return self.col == other.col
+        return self.column == other.column
 
     def execute(self, input_table, _environment):
-        return input_table.drop_column(self.col)
+        return input_table.drop_column(self.column)

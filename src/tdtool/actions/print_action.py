@@ -3,7 +3,7 @@ class Print:
         self.rows = rows
 
     def __repr__(self):
-        return f"Print({self.rows})"
+        return f"Print(rows={self.rows})"
 
     def __eq__(self, other):
         return self.rows == other.rows
