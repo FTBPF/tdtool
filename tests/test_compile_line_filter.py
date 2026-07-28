@@ -36,10 +36,12 @@ def test_compile_line_filter_ok(
 @pytest.mark.parametrize(
     "program_line",
     [
+        "FILTER",
         "FILTER height",
         "FILTER height >",
         "FILTER height !! 50000",
         'FILTER birth_date >= d"not-a-date"',
+        'FILTER birth_date >= d"not-a-date" 123 date',
     ],
 )
 def test_compile_line_filter_raises_syntax_error(program_line):

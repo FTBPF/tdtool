@@ -24,4 +24,9 @@ def test_minimal_program_with_comments():
     execute.execute_program(program, environment)
 
     table = environment[slot_label]
-    assert table  # columns, rows, types, etc
+    assert table.columns == ["name", "birth", "height"]
+    assert table.types == [str, str, str]
+    assert table.rows == [
+        ("Jane", "2002-01-01", "1.72"),
+        ("Peter", "1992-12-14", "1.98"),
+    ]
