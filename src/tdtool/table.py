@@ -11,6 +11,10 @@ TYPE_DICT = {
 }
 
 
+VALID_FILTER_OPERATORS = {"=", "<>", "<", "<=", ">", ">="}
+VALID_SET_OPERATORS = {"+", "-", "*", "/"}
+
+
 class Table:
     def __init__(self):
         self.columns = []
@@ -153,8 +157,18 @@ class Table:
         )
 
     def _compute_operation(self, column_value, operator, literal):
-        if operator == "+" or operator == "*" or operator == "-" or operator == "/":
+        if operator in VALID_SET_OPERATORS:
             self._assert_computable_types(column_value, operator, literal)
+            column_type = type(column_value)
+            literal_type = type(literal)
+            if (
+                column_type is datetime.date
+                and literal_type is datetime.date
+                and operator == "-"
+            ):
+                return (column_value - literal).days
+            if column_type is datetime.date and literal_type is int and operator == "+":
+                return column_value + datetime.timedelta(days=literal)
             if operator == "+":
                 return column_value + literal
             if operator == "-":
@@ -163,43 +177,36 @@ class Table:
                 return column_value * literal
             if operator == "/":
                 return column_value / literal
-        self._assert_comparable_types(column_value, literal)
-        if operator == "=":
-            return column_value == literal
-        elif operator == "<>":
-            return column_value != literal
-        elif operator == "<":
-            return column_value < literal
-        elif operator == "<=":
-            return column_value <= literal
-        elif operator == ">":
-            return column_value > literal
-        elif operator == ">=":
-            return column_value >= literal
+        elif operator in VALID_FILTER_OPERATORS:
+            self._assert_comparable_types(column_value, literal)
+            if operator == "=":
+                return column_value == literal
+            elif operator == "<>":
+                return column_value != literal
+            elif operator == "<":
+                return column_value < literal
+            elif operator == "<=":
+                return column_value <= literal
+            elif operator == ">":
+                return column_value > literal
+            elif operator == ">=":
+                return column_value >= literal
         raise errors.TDTRuntimeError(f"Failed: {operator} is not a valid operator.")
 
-    def replace_column(self, new_column, column, operator, literal):
-        column_index = self.columns.index(column)
-        new_rows = []
-        for row in self.rows:
-            value = row[column_index]
-            new_value = self._compute_operation(value, operator, literal)
-            new_row = row[:column_index] + (new_value,) + row[column_index + 1 :]
-            new_rows.append(new_row)
-        new_table = Table()
-        new_table.columns = list(self.columns)
-        new_table.types = list(self.types)
-        if new_rows:
-            new_table.types[column_index] = type(new_rows[0][column_index])
-        new_table.rows = new_rows
-        return new_table
-
-    def add_column(self, new_column, column, operator, literal):
-        return
-
     def set_column(self, new_column, column, operator, literal):
-        if new_column == column:
-            new_table = self.replace_column(new_column, column, operator, literal)
-        elif new_column not in self.columns:
-            new_table = self.add_column(new_column, column, operator, literal)
+        column_index = self._get_column_index(column)
+        new_values = [
+            self._compute_operation(row[column_index], operator, literal)
+            for row in self.rows
+        ]
+        new_table = Table()
+        new_table.columns = list(self.columns) + [new_column]
+        new_table.types = list(self.types) + [
+            type(new_values[0]) if new_values else str
+        ]
+        new_table.rows = [
+            row + (new_value,) for row, new_value in zip(self.rows, new_values)
+        ]
+        if new_column in self.columns:
+            new_table = new_table.drop_column(new_column)
         return new_table

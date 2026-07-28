@@ -1,17 +1,16 @@
 import datetime
 
+from . import table
 from . import errors
 from tdtool.actions import drop
 from tdtool.actions import filter
 from tdtool.actions import load
 from tdtool.actions import print_action
-from tdtool.actions import set
+from tdtool.actions import set_action
 from tdtool.actions import type_action
 
 
 VALID_TYPE_NAMES = {"STRING", "INT", "FLOAT", "DATE"}
-VALID_FILTER_OPERATORS = {"=", "<>", "<", "<=", ">", ">="}
-VALID_SET_OPERATORS = {"+", "-", "*", "/"}
 
 
 def compile_program(program_text):
@@ -67,32 +66,33 @@ def compile_action(action_text):
 
 
 def check_valid_set_op(op):
-    if op not in VALID_SET_OPERATORS:
+    if op not in table.VALID_SET_OPERATORS:
         raise errors.TDTSyntaxError(
-            f"Failed: <{op}> is not a valid operator, expected one of {VALID_FILTER_OPERATORS}."
+            f"Failed: <{op}> is not a valid operator, expected one of {table.VALID_SET_OPERATORS}."
         )
 
 
-def check_valid_column_name(new_column):
-    if len(new_column.split()) == 1 and new_column.strip()[0].isalpha():
-        return new_column
-    else:
-        raise errors.TDTSyntaxError(
-            f"Failed: <{new_column}> is not a valid column name."
-        )
+def check_valid_column_name(column):
+    if not column[0].isalpha() or " " in column:
+        raise errors.TDTSyntaxError(f"Failed: <{column}> is not a valid column name.")
 
 
 def compile_set_action(action_tail):
     try:
-        new_col, _to, col, operator, literal = action_tail.split(maxsplit=4)
+        new_col, to, col, operator, literal = action_tail.split(maxsplit=4)
     except ValueError:
         raise errors.TDTSyntaxError(
             "Action SET has missing arguments.\nUsage: SET <new_column> TO <column> <operator> <literal_value>"
         )
-    literal = check_valid_literal(literal)
+    check_valid_column_name(new_col)
+    if to != "TO":
+        raise errors.TDTSyntaxError(
+            "Usage: SET <new_column> TO <column> <operator> <literal_value>"
+        )
+    check_valid_column_name(col)
     check_valid_set_op(operator)
-    new_col = check_valid_column_name(new_col)
-    return set.Set(new_col, col, operator, literal)
+    literal = check_valid_literal(literal)
+    return set_action.Set(new_col, col, operator, literal)
 
 
 def compile_drop_action(action_tail):
@@ -129,9 +129,9 @@ def check_valid_literal(literal):
 
 
 def check_valid_filter_op(op):
-    if op not in VALID_FILTER_OPERATORS:
+    if op not in table.VALID_FILTER_OPERATORS:
         raise errors.TDTSyntaxError(
-            f"Failed: <{op}> is not a valid operator, expected one of {VALID_FILTER_OPERATORS}."
+            f"Failed: <{op}> is not a valid operator, expected one of {table.VALID_FILTER_OPERATORS}."
         )
 
 
@@ -145,8 +145,9 @@ def compile_filter_action(action_tail):
         raise errors.TDTSyntaxError(
             "Action FILTER has missing arguments.\nUsage: FILTER <column> <operator> <literal_value>"
         )
-    literal = check_valid_literal(literal)
+    check_valid_column_name(col)
     check_valid_filter_op(op)
+    literal = check_valid_literal(literal)
     return filter.Filter(col, op, literal)
 
 
