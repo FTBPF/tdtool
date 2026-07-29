@@ -234,3 +234,21 @@ class Table:
         new_table.types = list(self.types)
         new_table.rows = list(self.rows)
         return new_table
+
+    def keep_columns(self, columns):
+        for column in columns:
+            if column not in self.columns:
+                raise errors.TDTRuntimeError(
+                    f"Failed: <{column}> column is not a valid column in {self.columns}."
+                )
+        new_table = Table()
+        new_table.columns = list(columns)
+        new_table.types = [
+            self.types[self._get_column_index(col)] for col in columns
+        ]
+        new_rows = []
+        for row in self.rows:
+            new_row = tuple(row[self._get_column_index(col)] for col in columns)
+            new_rows.append(new_row)
+        new_table.rows = new_rows
+        return new_table

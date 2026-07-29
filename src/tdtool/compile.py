@@ -4,6 +4,7 @@ from . import table
 from . import errors
 from tdtool.actions import drop
 from tdtool.actions import filter
+from tdtool.actions import keep
 from tdtool.actions import load
 from tdtool.actions import print_action
 from tdtool.actions import rename
@@ -67,8 +68,22 @@ def compile_action(action_text):
         return compile_sort_action(action_tail)
     if action_name == "RENAME":
         return compile_rename_action(action_tail)
+    if action_name == "KEEP":
+        return compile_keep_action(action_tail)
     else:
         raise errors.TDTSyntaxError(f"Unknown action: {action_name!r}")
+
+
+def compile_keep_action(action_tail):
+    action_tail = action_tail.split(",")
+    columns = [column.strip() for column in action_tail]
+    for col in columns:
+        if col == "":
+            raise errors.TDTSyntaxError(
+                "Action KEEP has a missing column name.\nUsage: KEEP <col1>, <col2>, ..."
+            )
+        check_valid_column_name(col)
+    return keep.Keep(columns)
 
 
 def compile_rename_action(action_tail):
