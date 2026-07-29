@@ -69,3 +69,11 @@ def test_filter_incompatible_types_raises_runtime_error(sample_table):
 
     with pytest.raises(errors.TDTRuntimeError):
         action.execute(sample_table, environment)
+
+def test_filter_less_than_or_equal(sample_table):
+    typed_table = type_action.Type("height", "FLOAT").execute(sample_table, {})
+
+    action = filter_action.Filter("height", "<=", 1.72)
+    returned_table = action.execute(typed_table, {})
+
+    assert returned_table.rows == [("Jane", "2002-01-01", 1.72)]

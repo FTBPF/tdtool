@@ -119,3 +119,31 @@ def test_set_incompatible_types_raises_runtime_error(sample_table):
 
     with pytest.raises(errors.TDTRuntimeError):
         action.execute(sample_table, environment)
+
+def test_set_numeric_subtraction(sample_table):
+    environment = execute.create_environment()
+    typed_table = type_action.Type("height", "FLOAT").execute(sample_table, environment)
+
+    action = set_action.Set("adjusted", "height", "-", 0.5)
+    returned_table = action.execute(typed_table, environment)
+
+    col_index = returned_table.columns.index("adjusted")
+    assert returned_table.rows == [
+        ("Jane", "2002-01-01", 1.72, 1.22),
+        ("Peter", "1992-12-14", 1.98, 1.48),
+    ]
+
+
+def test_set_numeric_division(sample_table):
+    environment = execute.create_environment()
+    typed_table = type_action.Type("height", "FLOAT").execute(sample_table, environment)
+
+    action = set_action.Set("halved", "height", "/", 2)
+    returned_table = action.execute(typed_table, environment)
+
+    col_index = returned_table.columns.index("halved")
+    assert returned_table.types[col_index] is float
+    assert returned_table.rows == [
+        ("Jane", "2002-01-01", 1.72, 0.86),
+        ("Peter", "1992-12-14", 1.98, 0.99),
+    ]

@@ -22,7 +22,7 @@ TEST_DATA_DIR = pathlib.Path(__file__).parent / "data"
 def test_first_example_program(capsys):
 
     program = """
-        LOAD "people.csv"
+        LOAD "data.csv"
 
         # Columns are loaded as strings, the TYPE action converts them.
         TYPE birth_date DATE
@@ -51,9 +51,7 @@ def test_first_example_program(capsys):
         execute.execute_program(compiled_program, environment)
 
     captured = capsys.readouterr()
-    expected = """
-        line 1
-        line 2
-        line 3
-    """
-    assert captured == expected
+    expected = (
+        "name           | birth_date | height_cm\nLiam Carter    | 2020-01-05 | 149.0    \nIsabella Scott | 2021-07-30 | 149.0    \nAva Turner     | 2022-08-09 | 148.0    \nSophia Green   | 2020-10-01 | 135.0    \nOlivia Reed    | 2021-03-11 | 125.0    \nEmma Stone     | 2020-06-18 | 120.0    \nLucas King     | 2024-02-14 | 95.0     \n(Rows count: 7)\n"
+    )
+    assert captured.out == expected

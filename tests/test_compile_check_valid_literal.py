@@ -13,7 +13,6 @@ from tdtool import errors
         ('"text"', "text"),
         ('"2020-02-02"', "2020-02-02"),
         ('d"2020-02-02"', datetime.date(2020, 2, 2)),
-        # more?
     ],
 )
 def test_check_valid_literal_success(input_text, expected_value):
@@ -27,7 +26,10 @@ def test_check_valid_literal_success(input_text, expected_value):
         " ",
         "12-23",
         'd"2020-99-99"',
-        # more?
+        'd"not-a-date"',
+        'd"2020-13-40"',
+        "3.abc",
+        "abc",
     ],
 )
 def test_check_valid_literal_failures(input_text):
