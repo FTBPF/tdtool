@@ -6,6 +6,7 @@ from tdtool.actions import drop
 from tdtool.actions import filter
 from tdtool.actions import load
 from tdtool.actions import print_action
+from tdtool.actions import rename
 from tdtool.actions import set_action
 from tdtool.actions import sort_action
 from tdtool.actions import type_action
@@ -64,8 +65,22 @@ def compile_action(action_text):
         return compile_set_action(action_tail)
     if action_name == "SORT":
         return compile_sort_action(action_tail)
+    if action_name == "RENAME":
+        return compile_rename_action(action_tail)
     else:
         raise errors.TDTSyntaxError(f"Unknown action: {action_name!r}")
+
+
+def compile_rename_action(action_tail):
+    try:
+        column, new_column = action_tail.split()
+    except ValueError:
+        raise errors.TDTSyntaxError(
+            "Action RENAME has missing arguments.\nUsage: RENAME <column> <new_column>"
+        )
+    check_valid_column_name(column)
+    check_valid_column_name(new_column)
+    return rename.Rename(column, new_column)
 
 
 def compile_sort_action(action_tail):

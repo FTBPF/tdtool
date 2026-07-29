@@ -12,4 +12,6 @@ FILTER height_cm < 150
 
 SORT height_cm DESC
 
+RENAME birth_date birth
+
 PRINT

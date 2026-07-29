@@ -221,3 +221,16 @@ class Table:
         new_table.types = list(self.types)
         new_table.rows = new_rows
         return new_table
+
+    def rename_column(self, column, new_column):
+        column_index = self._get_column_index(column)
+        if new_column in self.columns:
+            raise errors.TDTRuntimeError(
+                f"Failed: <{new_column}> is already a colummn name in {self.columns}."
+            )
+        new_table = Table()
+        new_table.columns = list(self.columns)
+        new_table.columns[column_index] = new_column
+        new_table.types = list(self.types)
+        new_table.rows = list(self.rows)
+        return new_table
