@@ -11,4 +11,3 @@ class Sort:
 
     def execute(self, input_table, environment):
         return input_table.sort_table(self.column, self.ascending)
-    

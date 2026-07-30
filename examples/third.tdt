@@ -1,0 +1,8 @@
+LOAD "examples/orders.csv"
+TYPE amount FLOAT
+FILTER status = "paid"
+SUMMARIZE COUNT status, SUM amount, AVG amount
+RENAME count_status orders
+RENAME sum_amount revenue
+RENAME avg_amount avg_order
+PRINT

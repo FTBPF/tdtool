@@ -66,6 +66,7 @@ def test_minimal_labelled_program_with_comments():
     assert slot_label == "label"
     assert action_object == load.Load("team.csv")
 
+
 def test_compile_action_unknown_raises_syntax_error():
     with pytest.raises(errors.TDTSyntaxError):
         compile.compile_line("UNKOWN action")

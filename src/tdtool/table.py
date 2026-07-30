@@ -243,12 +243,58 @@ class Table:
                 )
         new_table = Table()
         new_table.columns = list(columns)
-        new_table.types = [
-            self.types[self._get_column_index(col)] for col in columns
-        ]
+        new_table.types = [self.types[self._get_column_index(col)] for col in columns]
         new_rows = []
         for row in self.rows:
             new_row = tuple(row[self._get_column_index(col)] for col in columns)
             new_rows.append(new_row)
         new_table.rows = new_rows
+        return new_table
+
+    def _assert_numeric_column(self, col, values):
+        numeric_types = (int, float)
+        if type(values[0]) not in numeric_types:
+            raise errors.TDTRuntimeError(
+                f"Failed: <{col}> is not a numeric column, cannot SUM/AVG."
+            )
+
+    def summarize_table(self, groups):
+        if len(self.rows) == 0:
+            raise errors.TDTRuntimeError(
+                "Failed: cannot SUMMARIZE a table with zero rows."
+            )
+        new_columns = []
+        new_types = []
+        new_values = []
+        for fn, col in groups:
+            column_index = self._get_column_index(col)
+            values = [row[column_index] for row in self.rows]
+            if fn == "COUNT":
+                result = len(values)
+                result_type = int
+            elif fn == "SUM":
+                self._assert_numeric_column(col, values)
+                result = sum(values)
+                result_type = type(result)
+            elif fn == "AVG":
+                self._assert_numeric_column(col, values)
+                result = sum(values) / len(values)
+                result_type = type(result)
+            elif fn == "MIN":
+                result = min(values)
+                result_type = type(result)
+            elif fn == "MAX":
+                result = max(values)
+                result_type = type(result)
+            else:
+                raise errors.TDTRuntimeError(
+                    f"Failed: <{fn}> is not a valid SUMMARIZE function."
+                )
+            new_columns.append(f"{fn.lower()}_{col}")
+            new_types.append(result_type)
+            new_values.append(result)
+        new_table = Table()
+        new_table.columns = new_columns
+        new_table.types = new_types
+        new_table.rows = [tuple(new_values)]
         return new_table

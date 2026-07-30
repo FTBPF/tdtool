@@ -8,12 +8,15 @@ from tdtool.actions import keep
 from tdtool.actions import load
 from tdtool.actions import print_action
 from tdtool.actions import rename
+from tdtool.actions import save
 from tdtool.actions import set_action
 from tdtool.actions import sort_action
+from tdtool.actions import summarize
 from tdtool.actions import type_action
 
 
 VALID_TYPE_NAMES = {"STRING", "INT", "FLOAT", "DATE"}
+VALID_SUMMARIZE_FUNCTIONS = {"COUNT", "SUM", "AVG", "MIN", "MAX"}
 
 
 def compile_program(program_text):
@@ -70,8 +73,42 @@ def compile_action(action_text):
         return compile_rename_action(action_tail)
     if action_name == "KEEP":
         return compile_keep_action(action_tail)
+    if action_name == "SUMMARIZE":
+        return compile_summarize_action(action_tail)
+    if action_name == "SAVE":
+        return compile_save_action(action_tail)
     else:
-        raise errors.TDTSyntaxError(f"Unknown action: {action_name!r}")
+        raise errors.TDTSyntaxError(f"Unknown action: {action_name}")
+
+
+def check_valid_summarize_fn(fn):
+    if fn not in VALID_SUMMARIZE_FUNCTIONS:
+        raise errors.TDTSyntaxError(
+            f"Failed: <{fn}> is not a valid SUMMARIZE function, expected on of {VALID_SUMMARIZE_FUNCTIONS}."
+        )
+
+
+def compile_summarize_action(action_tail):
+    group_texts = action_tail.split(",")
+    group_list = []
+    seen_actions = set()
+    for group_text in group_texts:
+        try:
+            fn, col = group_text.split()
+        except ValueError:
+            raise errors.TDTSyntaxError(
+                "Action SUMMARIZE has missing arguments.\nUsage: SUMMARIZE FN column, FN column, ..."
+            )
+        check_valid_summarize_fn(fn)
+        check_valid_column_name(col)
+        action = f"{fn.lower()}_{col}"
+        if action in seen_actions:
+            raise errors.TDTSyntaxError(
+                f"Failed: <{action}> is a duplicate SUMMARIZE action."
+            )
+        seen_actions.add(action)
+        group_list.append((fn, col))
+    return summarize.Summarize(group_list)
 
 
 def compile_keep_action(action_tail):
@@ -115,6 +152,7 @@ def compile_sort_action(action_tail):
             f"Failed: <{sort_by}> is not a valid sort direction, expected ASC or DESC."
         )
     return sort_action.Sort(col, ascending)
+
 
 def check_valid_set_op(op):
     if op not in table.VALID_SET_OPERATORS:
@@ -242,10 +280,7 @@ def compile_type_action(action_tail):
     return type_action.Type(col, type_str)
 
 
-def compile_load_action(action_tail):
-    """
-    Parses the tail of a LOAD action into a Load action object.
-    """
+def parse_quoted_filename(action_tail):
     action_tail = action_tail.strip()
     if (
         len(action_tail) < 2
@@ -258,4 +293,17 @@ def compile_load_action(action_tail):
         raise errors.TDTSyntaxError(
             f"Failed: filename <{filename}> cannot have a quote in the filename."
         )
+    return filename
+
+
+def compile_load_action(action_tail):
+    """
+    Parses the tail of a LOAD action into a Load action object.
+    """
+    filename = parse_quoted_filename(action_tail)
     return load.Load(filename)
+
+
+def compile_save_action(action_tail):
+    filename = parse_quoted_filename(action_tail)
+    return save.Save(filename)

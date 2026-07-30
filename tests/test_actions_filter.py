@@ -70,6 +70,7 @@ def test_filter_incompatible_types_raises_runtime_error(sample_table):
     with pytest.raises(errors.TDTRuntimeError):
         action.execute(sample_table, environment)
 
+
 def test_filter_less_than_or_equal(sample_table):
     typed_table = type_action.Type("height", "FLOAT").execute(sample_table, {})
 

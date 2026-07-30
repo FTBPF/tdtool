@@ -120,6 +120,7 @@ def test_set_incompatible_types_raises_runtime_error(sample_table):
     with pytest.raises(errors.TDTRuntimeError):
         action.execute(sample_table, environment)
 
+
 def test_set_numeric_subtraction(sample_table):
     environment = execute.create_environment()
     typed_table = type_action.Type("height", "FLOAT").execute(sample_table, environment)
@@ -127,7 +128,6 @@ def test_set_numeric_subtraction(sample_table):
     action = set_action.Set("adjusted", "height", "-", 0.5)
     returned_table = action.execute(typed_table, environment)
 
-    col_index = returned_table.columns.index("adjusted")
     assert returned_table.rows == [
         ("Jane", "2002-01-01", 1.72, 1.22),
         ("Peter", "1992-12-14", 1.98, 1.48),

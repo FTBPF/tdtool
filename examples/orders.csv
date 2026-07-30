@@ -1,0 +1,11 @@
+order_id,customer,status,amount
+1001,Alice,paid,19.99
+1002,Bob,pending,45.50
+1003,Charlie,paid,420.5
+1004,Diana,cancelled,89.99
+1005,Ethan,paid,15.75
+1006,Fiona,refunded,42.00
+1007,George,paid,250.25
+1008,Hannah,pending,60.00
+1009,Ian,paid,99.99
+1010,Julia,paid,10.00
