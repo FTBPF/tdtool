@@ -63,3 +63,31 @@ Lucas King     | 2024-02-14 | 95.0
 (Rows count: 7)
 """.lstrip()
     assert captured.out == expected
+
+
+
+def test_third_example_program(capsys):
+
+    program = """
+        LOAD "orders.csv"
+        TYPE amount FLOAT
+        FILTER status = "paid"
+        SUMMARIZE COUNT status, SUM amount, AVG amount
+        RENAME count_status orders
+        RENAME sum_amount revenue
+        RENAME avg_amount avg_order
+        PRINT
+    """
+
+    compiled_program = compile.compile_program(program)
+    environment = execute.create_environment()
+    with working_directory(TEST_DATA_DIR):
+        execute.execute_program(compiled_program, environment)
+
+    captured = capsys.readouterr()
+    expected = """
+orders | revenue | avg_order
+6      | 816.48  | 136.08   
+(Rows count: 1)
+""".lstrip()
+    assert captured.out == expected
