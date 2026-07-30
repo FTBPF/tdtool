@@ -9,4 +9,5 @@ class Save:
         return self.filename == other.filename
 
     def execute(self, input_table, _environment):
-        return input_table.to_csv(self.filename)
+        input_table.to_csv(self.filename)
+        return input_table

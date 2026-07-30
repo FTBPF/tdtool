@@ -20,7 +20,7 @@ def execute_program(program, environment):
         input_table = environment.get(slot_label)
         if not isinstance(action_object, load.Load) and input_table is None:
             raise errors.TDTRuntimeError(
-                f"slot {slot_label} is empty; cannot execute {action_object}"
+                f"Failed: slot <{slot_label}> is empty, cannot execute {action_object}."
             )
         environment[slot_label] = action_object.execute(input_table, environment)
     return environment
