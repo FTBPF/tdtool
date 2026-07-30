@@ -6,6 +6,7 @@ from tdtool.actions import drop
 from tdtool.actions import filter
 from tdtool.actions import keep
 from tdtool.actions import load
+from tdtool.actions import merge
 from tdtool.actions import print_action
 from tdtool.actions import rename
 from tdtool.actions import save
@@ -77,8 +78,23 @@ def compile_action(action_text):
         return compile_summarize_action(action_tail)
     if action_name == "SAVE":
         return compile_save_action(action_tail)
+    if action_name == "MERGE":
+        return compile_merge_action(action_tail)
     else:
         raise errors.TDTSyntaxError(f"Unknown action: {action_name}")
+
+
+def compile_merge_action(action_tail):
+    try:
+        other_label, on, column = action_tail.split(maxsplit=2)
+    except ValueError:
+        raise errors.TDTSyntaxError(
+            "Action MERGE has missing arguments.\nUsage: MERGE <other_label> ON <column>"
+        )
+    if on != "ON":
+        raise errors.TDTSyntaxError("Usage: MERGE <other_label> ON <column>")
+    check_valid_column_name(column)
+    return merge.Merge(other_label, column)
 
 
 def check_valid_summarize_fn(fn):
