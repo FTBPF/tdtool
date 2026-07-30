@@ -65,7 +65,6 @@ Lucas King     | 2024-02-14 | 95.0
     assert captured.out == expected
 
 
-
 def test_third_example_program(capsys):
 
     program = """

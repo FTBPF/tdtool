@@ -147,3 +147,8 @@ def test_set_numeric_division(sample_table):
         ("Jane", "2002-01-01", 1.72, 0.86),
         ("Peter", "1992-12-14", 1.98, 0.99),
     ]
+
+
+def test_compute_operation_invalid_operator_raises_runtime_error(sample_table):
+    with pytest.raises(errors.TDTRuntimeError):
+        sample_table._compute_operation("Jane", "%", "x")

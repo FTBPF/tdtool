@@ -14,4 +14,4 @@ cities: TYPE population INT
 
 #people: KEEP name, city, population
 people: SORT name ASC
-people: SAVE "people_in_larger_cities.csv"
+people: SAVE "examples/people_in_larger_cities.csv"

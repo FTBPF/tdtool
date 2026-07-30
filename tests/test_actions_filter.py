@@ -78,3 +78,9 @@ def test_filter_less_than_or_equal(sample_table):
     returned_table = action.execute(typed_table, {})
 
     assert returned_table.rows == [("Jane", "2002-01-01", 1.72)]
+
+
+def test_filter_invalid_operator_raises_runtime_error(sample_table):
+    action = filter_action.Filter("name", "%", "Jane")
+    with pytest.raises(errors.TDTRuntimeError):
+        action.execute(sample_table, {})
