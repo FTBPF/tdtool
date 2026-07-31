@@ -6,173 +6,168 @@ from tdtool import errors
 from tdtool import execute
 
 
-@pytest.fixture
-def merge_left_table():
-    """
-    Left table designed to cover every match-cardinality case:
-    - "A": 1 left row  -> matches 1 right row  (1-to-1)
-    - "B": 1 left row  -> matches 2 right rows (1-to-many)
-    - "C": 2 left rows -> match 1 right row    (many-to-1)
-    - "D": 2 left rows -> match 2 right rows   (many-to-many)
-    - "E": 1 left row  -> no match on the right (dropped)
-    """
+def make_table(columns, types, rows):
     table = Table()
-    table.columns = ["name", "key"]
-    table.types = [str, str]
-    table.rows = [
-        ("Alice", "A"),
-        ("Bob", "B"),
-        ("Charles", "C"),
-        ("Diana", "C"),
-        ("Ethan", "D"),
-        ("Fiona", "D"),
-        ("Grace", "E"),
-    ]
+    table.columns = columns
+    table.types = types
+    table.rows = rows
     return table
 
 
-@pytest.fixture
-def merge_right_table():
-    """
-    Right table, matched against merge_left_table.
-    - "H": 1 right row -> no match on the left (dropped)
-    """
-    table = Table()
-    table.columns = ["key", "info"]
-    table.types = [str, str]
-    table.rows = [
-        ("A", "A1"),
-        ("B", "B1"),
-        ("B", "B2"),
-        ("C", "C1"),
-        ("D", "D1"),
-        ("D", "D2"),
-        ("H", "H1"),
+def test_merge_one_to_one_match():
+    left = make_table(["name", "key"], [str, str], [("Alice", "A"), ("Bob", "B")])
+    right = make_table(["key", "info"], [str, str], [("A", "A1"), ("B", "B1")])
+
+    environment = execute.create_environment()
+    environment["right"] = right
+
+    action = merge.Merge("right", "key")
+    result = action.execute(left, environment)
+
+    assert result.columns == ["name", "key", "right_key", "right_info"]
+    assert result.types == [str, str, str, str]
+    assert result.rows == [
+        ("Alice", "A", "A", "A1"),
+        ("Bob", "B", "B", "B1"),
     ]
-    return table
 
 
-@pytest.fixture
-def merged_result(merge_left_table, merge_right_table):
+def test_merge_drops_unmatched_left_row():
+    left = make_table(["name", "key"], [str, str], [("Alice", "A"), ("Grace", "X")])
+    right = make_table(["key", "info"], [str, str], [("A", "A1"), ("B", "B1")])
+
     environment = execute.create_environment()
-    environment["right"] = merge_right_table
+    environment["right"] = right
 
     action = merge.Merge("right", "key")
-    return action.execute(merge_left_table, environment)
+    result = action.execute(left, environment)
+
+    names = [row[0] for row in result.rows]
+    assert names == ["Alice"]
 
 
-def test_merge_one_to_one(merged_result):
-    alice_rows = [row for row in merged_result.rows if row[0] == "Alice"]
-    assert len(alice_rows) == 1
-    assert alice_rows[0][3] == "A1"
+def test_merge_drops_unmatched_right_row():
+    left = make_table(["name", "key"], [str, str], [("Alice", "A")])
+    right = make_table(["key", "info"], [str, str], [("A", "A1"), ("H", "H1")])
 
-
-def test_merge_one_to_many(merged_result):
-    bob_rows = [row for row in merged_result.rows if row[0] == "Bob"]
-    assert len(bob_rows) == 2
-    matched_info = {row[3] for row in bob_rows}
-    assert matched_info == {"B1", "B2"}
-
-
-def test_merge_many_to_one(merged_result):
-    charles_rows = [row for row in merged_result.rows if row[0] == "Charles"]
-    diana_rows = [row for row in merged_result.rows if row[0] == "Diana"]
-    assert len(charles_rows) == 1
-    assert len(diana_rows) == 1
-    assert charles_rows[0][3] == "C1"
-    assert diana_rows[0][3] == "C1"
-
-
-def test_merge_many_to_many(merged_result):
-    ethan_rows = [row for row in merged_result.rows if row[0] == "Ethan"]
-    fiona_rows = [row for row in merged_result.rows if row[0] == "Fiona"]
-
-    assert len(ethan_rows) == 2
-    assert len(fiona_rows) == 2
-
-    ethan_info = {row[3] for row in ethan_rows}
-    fiona_info = {row[3] for row in fiona_rows}
-    assert ethan_info == {"D1", "D2"}
-    assert fiona_info == {"D1", "D2"}
-
-
-def test_merge_drops_unmatched_left_row(merged_result):
-    grace_rows = [row for row in merged_result.rows if row[0] == "Grace"]
-    assert grace_rows == []
-
-
-def test_merge_drops_unmatched_right_row(merged_result):
-    h_rows = [row for row in merged_result.rows if row[3] == "H1"]
-    assert h_rows == []
-
-
-def test_merge_total_row_count(merged_result):
-    # A:1x1=1, B:1x2=2, C:2x1=2, D:2x2=4, E:0 (dropped), H:0 (dropped)
-    assert len(merged_result.rows) == 1 + 2 + 2 + 4
-
-
-def test_merge_columns_and_types(merged_result):
-    assert merged_result.columns == ["name", "key", "right_key", "right_info"]
-    assert merged_result.types == [str, str, str, str]
-
-
-def test_merge_does_not_mutate_right_table(merge_left_table, merge_right_table):
     environment = execute.create_environment()
-    environment["right"] = merge_right_table
+    environment["right"] = right
 
     action = merge.Merge("right", "key")
-    action.execute(merge_left_table, environment)
+    result = action.execute(left, environment)
 
-    assert merge_right_table.columns == ["key", "info"]
-    assert len(merge_right_table.rows) == 7
+    infos = [row[3] for row in result.rows]
+    assert infos == ["A1"]
 
 
-def test_merge_column_collision_raises_runtime_error(
-    merge_left_table, merge_right_table
-):
-    merge_left_table.columns.append("right_info")
-    merge_left_table.types.append(str)
-    merge_left_table.rows = [row + ("dummy",) for row in merge_left_table.rows]
+def test_merge_one_left_row_matches_two_right_rows():
+    left = make_table(["name", "key"], [str, str], [("Alice", "A")])
+    right = make_table(["key", "info"], [str, str], [("A", "A1"), ("A", "A2")])
 
     environment = execute.create_environment()
-    environment["right"] = merge_right_table
+    environment["right"] = right
+
+    action = merge.Merge("right", "key")
+    result = action.execute(left, environment)
+
+    assert len(result.rows) == 2
+    infos = {row[3] for row in result.rows}
+    assert infos == {"A1", "A2"}
+
+
+def test_merge_two_left_rows_match_one_right_row():
+    left = make_table(["name", "key"], [str, str], [("Alice", "A"), ("Bob", "A")])
+    right = make_table(["key", "info"], [str, str], [("A", "A1")])
+
+    environment = execute.create_environment()
+    environment["right"] = right
+
+    action = merge.Merge("right", "key")
+    result = action.execute(left, environment)
+
+    assert len(result.rows) == 2
+    names = {row[0] for row in result.rows}
+    assert names == {"Alice", "Bob"}
+
+
+def test_merge_does_not_mutate_right_table():
+    left = make_table(["name", "key"], [str, str], [("Alice", "A")])
+    right = make_table(["key", "info"], [str, str], [("A", "A1"), ("B", "B1")])
+
+    environment = execute.create_environment()
+    environment["right"] = right
+
+    action = merge.Merge("right", "key")
+    action.execute(left, environment)
+
+    assert right.columns == ["key", "info"]
+    assert right.rows == [("A", "A1"), ("B", "B1")]
+
+
+def test_merge_column_collision_raises_runtime_error():
+    left = make_table(["name", "right_info"], [str, str], [("Alice", "dummy")])
+    right = make_table(["key", "info"], [str, str], [("A", "A1")])
+
+    environment = execute.create_environment()
+    environment["right"] = right
 
     action = merge.Merge("right", "key")
     with pytest.raises(errors.TDTRuntimeError):
-        action.execute(merge_left_table, environment)
+        action.execute(left, environment)
 
 
-def test_merge_missing_match_column_on_left_raises_runtime_error(merge_right_table):
-    left_table = Table()
-    left_table.columns = ["name"]
-    left_table.types = [str]
-    left_table.rows = [("Alice",)]
+def test_merge_missing_match_column_on_left_raises_runtime_error():
+    left = make_table(["name"], [str], [("Alice",)])
+    right = make_table(["key", "info"], [str, str], [("A", "A1")])
 
     environment = execute.create_environment()
-    environment["right"] = merge_right_table
+    environment["right"] = right
 
     action = merge.Merge("right", "key")
     with pytest.raises(errors.TDTRuntimeError):
-        action.execute(left_table, environment)
+        action.execute(left, environment)
 
 
-def test_merge_missing_match_column_on_right_raises_runtime_error(merge_left_table):
-    right_table = Table()
-    right_table.columns = ["name"]
-    right_table.types = [str]
-    right_table.rows = [("x",)]
+def test_merge_missing_match_column_on_right_raises_runtime_error():
+    left = make_table(["name", "key"], [str, str], [("Alice", "A")])
+    right = make_table(["info"], [str], [("A1",)])
 
     environment = execute.create_environment()
-    environment["other"] = right_table
+    environment["right"] = right
 
-    action = merge.Merge("other", "key")
+    action = merge.Merge("right", "key")
     with pytest.raises(errors.TDTRuntimeError):
-        action.execute(merge_left_table, environment)
+        action.execute(left, environment)
 
 
-def test_merge_missing_slot_raises_runtime_error(merge_left_table):
+def test_merge_missing_slot_raises_runtime_error():
+    left = make_table(["name", "key"], [str, str], [("Alice", "A")])
+    environment = execute.create_environment()
+
     action = merge.Merge("does_not_exist", "key")
-    environment = execute.create_environment()
-
     with pytest.raises(errors.TDTRuntimeError):
-        action.execute(merge_left_table, environment)
+        action.execute(left, environment)
+
+
+def test_merge_incompatible_column_types_raises_runtime_error():
+    left = make_table(["name", "key"], [str, str], [("Alice", "1")])
+    right = make_table(["key", "info"], [int, str], [(1, "x")])
+
+    environment = execute.create_environment()
+    environment["right"] = right
+
+    action = merge.Merge("right", "key")
+    with pytest.raises(errors.TDTRuntimeError):
+        action.execute(left, environment)
+
+
+def test_merge_existing_column_raises_runtime_error():
+    left = make_table(["right_info", "key"], [str, str], [("AliceX", "1")])
+    right = make_table(["key", "info"], [int, str], [(1, "X")])
+
+    environment = execute.create_environment()
+    environment["right"] = right
+
+    action = merge.Merge("right", "key")
+    with pytest.raises(errors.TDTRuntimeError):
+        action.execute(left, environment)

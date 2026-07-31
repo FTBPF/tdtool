@@ -298,3 +298,43 @@ class Table:
         new_table.types = new_types
         new_table.rows = [tuple(new_values)]
         return new_table
+
+    def merge_table(self, other_label, other_table, column):
+        left_index = self._get_column_index(column)
+        right_index = other_table._get_column_index(column)
+
+        left_type = self.types[left_index]
+        right_type = other_table.types[right_index]
+
+        numeric_types = (int, float)
+        compatible = left_type is right_type or (
+            left_type in numeric_types and right_type in numeric_types
+        )
+        if not compatible:
+            raise errors.TDTRuntimeError(
+                f"Failed: <{column}> has imcompatible types for MERGE: {left_type} and {right_type}."
+            )
+
+        renamed_right = other_table
+        for col in other_table.columns:
+            renamed_right = renamed_right.rename_column(col, f"{other_label}_{col}")
+
+        for col in renamed_right.columns:
+            if col in self.columns:
+                raise errors.TDTRuntimeError(
+                    f"Failed: <{col}> already exists, cannot MERGE."
+                )
+        right_index_renamed = renamed_right._get_column_index(f"{other_label}_{column}")
+        new_rows = []
+        for left_row in self.rows:
+            left_value = left_row[left_index]
+            for right_row in renamed_right.rows:
+                right_value = right_row[right_index_renamed]
+                if left_value == right_value:
+                    new_rows.append(left_row + right_row)
+
+        new_table = Table()
+        new_table.columns = list(self.columns) + renamed_right.columns
+        new_table.types = list(self.types) + list(renamed_right.types)
+        new_table.rows = new_rows
+        return new_table

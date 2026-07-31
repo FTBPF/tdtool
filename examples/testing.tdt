@@ -1,19 +1,15 @@
 LOAD "examples/testing.csv"
+people: LOAD "examples/people.csv"
 
 TYPE birth_date DATE
 TYPE height FLOAT
+people: TYPE height FLOAT
 
 SET height_cm TO height * 100
+people: SET height_cm TO height * 100
 
-DROP height
+MERGE people ON height_cm
 
-FILTER birth_date >= d"2009-01-01"
-FILTER height_cm < 150
-
-SORT height_cm DESC
-
-RENAME birth_date birth
-
-KEEP height_cm, name, fav_color
+KEEP name, birth_date, height_cm, people_name, people_birth_date, people_height_cm
 
 PRINT

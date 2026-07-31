@@ -5,13 +5,13 @@ cities: LOAD "examples/cities.csv"
 cities: FILTER postcode <> ""
 cities: TYPE population INT
 
-#people: MERGE cities ON postcode
-#people: FILTER cities_population > 100000
+people: MERGE cities ON postcode
+people: FILTER cities_population > 100000
 
 # Tidy up the merged column names.
-#people: RENAME cities_name city
-#people: RENAME cities_population population
+people: RENAME cities_name city
+people: RENAME cities_population population
 
-#people: KEEP name, city, population
+people: KEEP name, city, population
 people: SORT name ASC
 people: SAVE "examples/people_in_larger_cities.csv"

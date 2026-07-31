@@ -1,9 +1,7 @@
-name,birth_date,height,postcode
-Ava Turner,2022-08-09,1.48,1000
-Emma Stone,2020-06-18,1.20,2000
-Isabella Scott,2021-07-30,1.49,2000
-Liam Carter,2020-01-05,1.49,1000
-Lucas King,2024-02-14,0.95,3000
-Mason Hall,2023-01-22,1.52,4000
-Olivia Reed,2021-03-11,1.10,3000
-Sophia Green,2020-10-01,1.35,5000
+name,city,population
+Ava Turner,Lisbon,545000
+Emma Stone,Porto,237000
+Isabella Scott,Porto,237000
+Liam Carter,Lisbon,545000
+Lucas King,Coimbra,143000
+Olivia Reed,Coimbra,143000
