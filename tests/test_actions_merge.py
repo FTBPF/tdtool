@@ -105,7 +105,7 @@ def test_merge_does_not_mutate_right_table():
 
 
 def test_merge_column_collision_raises_runtime_error():
-    left = make_table(["name", "right_info"], [str, str], [("Alice", "dummy")])
+    left = make_table(["key", "right_info"], [str, str], [("A", "dummy")])
     right = make_table(["key", "info"], [str, str], [("A", "A1")])
 
     environment = execute.create_environment()
