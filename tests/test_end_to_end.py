@@ -65,6 +65,46 @@ Lucas King     | 2024-02-14 | 95.0
     assert captured.out == expected
 
 
+def test_second_example_program(capsys):
+
+    program = """
+        people: LOAD "people-to-merge.csv"
+        people: FILTER postcode <> ""
+
+        cities: LOAD "cities-to-merge.csv"
+        cities: FILTER postcode <> ""
+        cities: TYPE population INT
+
+        people: MERGE cities ON postcode
+        people: FILTER cities_population > 100000
+
+        # Tidy up the merged column names.
+        people: RENAME cities_name city
+        people: RENAME cities_population population
+
+        people: KEEP name, city, population
+        people: SORT name ASC
+        people: PRINT
+    """
+    compiled_program = compile.compile_program(program)
+    environment = execute.create_environment()
+    with working_directory(TEST_DATA_DIR):
+        execute.execute_program(compiled_program, environment)
+
+    captured = capsys.readouterr()
+    expected = """
+name           | city    | population
+Ava Turner     | Lisbon  | 545000    
+Emma Stone     | Porto   | 237000    
+Isabella Scott | Porto   | 237000    
+Liam Carter    | Lisbon  | 545000    
+Lucas King     | Coimbra | 143000    
+Olivia Reed    | Coimbra | 143000    
+(Rows count: 6)
+""".lstrip()
+    assert captured.out == expected
+
+
 def test_third_example_program(capsys):
 
     program = """
